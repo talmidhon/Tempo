@@ -1,0 +1,18 @@
+{
+  "latest_version": "1.0.0",
+  "download_url": "https://gitlab.com/talmidhon/Tempo/-/raw/bin-1.0.0/Tempo_Setup.exe",
+  "sha256": "4992A19B9C7B405AE5DD838296D529E2FEA30373CCC4B58CB331FFE30155039C",
+  "message": "",
+  "title": "",
+  "whats_new": "הגרסה הראשונה",
+  "button_text": "",
+  "button_url": "",
+  "is_critical": false,
+  "rules": [],
+  "history": [
+    {
+      "version": "1.0.0",
+      "text": "הגרסה הראשונה"
+    }
+  ]
+}

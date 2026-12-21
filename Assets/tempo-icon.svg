@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>טמפו – תיקייה עם פח</title>
+<defs>
+<linearGradient id="face" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="800" y2="840"><stop stop-color="#46E9EF"/><stop offset=".3" stop-color="#1DCAE8"/><stop offset=".64" stop-color="#176BDA"/><stop offset="1" stop-color="#7044DA"/></linearGradient>
+<linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="200" y1="220" x2="820" y2="870"><stop stop-color="#159DE0"/><stop offset=".5" stop-color="#1757C4"/><stop offset="1" stop-color="#532FBE"/></linearGradient>
+<linearGradient id="light" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="800" y2="800"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9EBFF"/></linearGradient>
+<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="270" cy="250" r="420"><stop stop-color="#FFFFFF" stop-opacity=".35"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+<filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dy="24" stdDeviation="23" flood-color="#193C88" flood-opacity=".18"/></filter>
+<filter id="glyph" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><feDropShadow dy="10" stdDeviation="10" flood-color="#193C88" flood-opacity=".26"/></filter>
+<path id="s" d="M170 290Q170 240 220 240H410Q440 240 458 262L494 306H804Q854 306 854 356V770Q854 820 804 820H220Q170 820 170 770Z"/>
+<clipPath id="c"><use href="#s"/></clipPath>
+</defs>
+<g filter="url(#shadow)"><g transform="rotate(0 512 512)">
+<use href="#s" transform="translate(24 22)" fill="url(#edge)"/>
+<use href="#s" fill="url(#face)"/>
+<use href="#s" fill="url(#glow)"/>
+<g clip-path="url(#c)"><use href="#s" fill="none" stroke="#FFFFFF" stroke-opacity=".3" stroke-width="20"/></g>
+<g filter="url(#glyph)"><path d="M462 418Q462 404 476 404H548Q562 404 562 418V436H630Q646 436 646 452V464Q646 480 630 480H394Q378 480 378 464V452Q378 436 394 436H462Z" fill="url(#light)"/><path d="M402 504H622L604 716Q602 736 582 736H442Q422 736 420 716Z" fill="url(#light)"/><g stroke="#1D79DB" stroke-width="18" stroke-linecap="round" opacity=".55"><path d="M470 550V690"/><path d="M512 550V690"/><path d="M554 550V690"/></g></g>
+</g></g>
+</svg>
