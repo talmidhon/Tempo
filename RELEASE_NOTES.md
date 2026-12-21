@@ -13,6 +13,6 @@
 
 אם Windows מזהיר (הקובץ לא חתום): "מידע נוסף" ← "הפעל בכל זאת".
 
-הקובץ נבנה אוטומטית ב-GitHub מהקוד הפתוח שבמאגר, ו[ההוכחה לכך כאן](https://github.com/talmidhon/Tempo/attestations).
+הקובץ נבנה אוטומטית ב-GitHub מהקוד הפתוח שבמאגר: [אימות](https://github.com/talmidhon/Tempo/attestations)
 
 </div>
