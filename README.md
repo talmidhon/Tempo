@@ -17,7 +17,7 @@
 
 ```powershell
 dotnet publish Tempo.csproj -c Release -r win-x64 --self-contained -o publish
-ISCC /DAppVersion=1.0.0 installer.iss
+ISCC /DAppVersion=1.0.1 installer.iss
 ```
 
 דרוש .NET 10 SDK, ו-Inno Setup ליצירת קובץ ההתקנה.

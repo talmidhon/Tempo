@@ -1,7 +1,7 @@
 ; מתקין טמפו. מתקין ל-Program Files (תיקייה שרק מנהל יכול לשנות), וזה מה שמאפשר להפעיל ניקוי בהדלקה בהרשאות גבוהות.
-; בנייה: dotnet publish -c Release -r win-x64 --self-contained -o publish ואז ISCC /DAppVersion=1.0.0 installer.iss
+; בנייה: dotnet publish -c Release -r win-x64 --self-contained -o publish ואז ISCC /DAppVersion=1.0.1 installer.iss
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.0.1"
 #endif
 
 #ifndef PublishDir
