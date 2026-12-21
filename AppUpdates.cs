@@ -81,7 +81,7 @@ internal static class AppUpdates
             if (bounded.Length + read > 64 * 1024) throw new InvalidDataException("מידע הגרסה גדול מהצפוי.");
             bounded.Write(buffer, 0, read);
         }
-        var release = JsonSerializer.Deserialize<AppRelease>(bounded.ToArray()) ?? throw new InvalidDataException("מידע העדכון חסר.");
+        var release = JsonSerializer.Deserialize(bounded.ToArray(), TempoJsonContext.Default.AppRelease) ?? throw new InvalidDataException("מידע העדכון חסר.");
 
         // גרסה שאינה חדשה יותר פשוט לא מוצעת
         if (Version.TryParse(release.Version?.TrimStart('v'), out var offered) && Normalize(offered) <= Current) return null;

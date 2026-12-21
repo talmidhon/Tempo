@@ -32,7 +32,7 @@ public static class Settings
         {
             if (File.Exists(FilePath))
             {
-                var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath));
+                var loaded = JsonSerializer.Deserialize(File.ReadAllText(FilePath), TempoJsonContext.Default.AppSettings);
                 if (loaded is not null) return loaded;
             }
         }
@@ -52,7 +52,7 @@ public static class Settings
     {
         try
         {
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(settings));
+            File.WriteAllText(FilePath, JsonSerializer.Serialize(settings, TempoJsonContext.Default.AppSettings));
         }
         catch (Exception)
         {
