@@ -1,18 +1,20 @@
 {
-    "latest_version": "1.0.0",
-    "download_url": "https://github.com/talmidhon/Tempo/releases/download/v1.0.0/Tempo_Setup.exe",
-    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
-    "message": "",
-    "title": "",
-    "whats_new": "הגרסה הראשונה",
-    "button_text": "",
-    "button_url": "",
-    "is_critical": false,
-    "rules": [],
-    "history": [
-        {
-            "version": "1.0.0",
-            "text": "הגרסה הראשונה"
-        }
-    ]
+    "latest_version":  "1.0.0",
+    "download_url":  "https://github.com/talmidhon/Tempo/releases/download/v1.0.0/Tempo_Setup.exe",
+    "sha256":  "06134297230B8431B840DF6DDF3231C3C3D3C6F39BC1A1B72483413FFD4DA34C",
+    "message":  "",
+    "title":  "",
+    "whats_new":  "הגרסה הראשונה\nניקוי קבצים זמניים בלחיצה אחת, עם פס התקדמות\nניקוי רחב לפי קטגוריות, וניקוי אוטומטי בהדלקת המחשב\nעדכון אוטומטי מתוך התוכנה",
+    "button_text":  "",
+    "button_url":  "",
+    "is_critical":  false,
+    "rules":  [
+
+              ],
+    "history":  [
+                    {
+                        "version":  "1.0.0",
+                        "text":  "הגרסה הראשונה\nניקוי קבצים זמניים בלחיצה אחת, עם פס התקדמות\nניקוי רחב לפי קטגוריות, וניקוי אוטומטי בהדלקת המחשב\nעדכון אוטומטי מתוך התוכנה"
+                    }
+                ]
 }
