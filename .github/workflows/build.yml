@@ -67,7 +67,6 @@ jobs:
         run: |
           gh release view $env:GITHUB_REF_NAME
           if ($LASTEXITCODE -eq 0) { Write-Output 'Release קיים נשמר'; exit 0 }
-          $hash = (Get-FileHash Output\Tempo_Setup.exe -Algorithm SHA256).Hash
-          (Get-Content RELEASE_NOTES.md -Raw -Encoding utf8).Replace('{SHA256}', $hash) | Set-Content notes.md -Encoding utf8
+          Copy-Item RELEASE_NOTES.md notes.md
           gh release create $env:GITHUB_REF_NAME Output\Tempo_Setup.exe --verify-tag --draft --title "טמפו ${{ steps.ver.outputs.version }}" --notes-file notes.md
           if ($LASTEXITCODE -ne 0) { throw 'יצירת הטיוטה נכשלה' }
