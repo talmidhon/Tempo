@@ -2,7 +2,7 @@ name: build
 
 on:
   push:
-    tags: ['v*.*.*']
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
         shell: pwsh
         run: |
           if ($env:GITHUB_REF_TYPE -eq 'tag') {
-            if ($env:GITHUB_REF_NAME -notmatch '^v\d+\.\d+\.\d+$') { throw 'תג לא תקין' }
+            if ($env:GITHUB_REF_NAME -notmatch '^v\d+\.\d+\.\d+(\.[1-9]\d*)?$') { throw 'תג לא תקין' }
             $v = $env:GITHUB_REF_NAME.Substring(1)
             $proj = ([xml](Get-Content Tempo.csproj -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
             if ($proj -ne $v) { throw "הגרסה בתג ($v) שונה מהגרסה בקובץ הפרויקט ($proj)" }
@@ -68,5 +68,9 @@ jobs:
           gh release view $env:GITHUB_REF_NAME
           if ($LASTEXITCODE -eq 0) { Write-Output 'Release קיים נשמר'; exit 0 }
           Copy-Item RELEASE_NOTES.md notes.md
-          gh release create $env:GITHUB_REF_NAME Output\Tempo_Setup.exe --verify-tag --draft --title "טמפו ${{ steps.ver.outputs.version }}" --notes-file notes.md
+          $title = "טמפו ${{ steps.ver.outputs.version }}"
+          $extra = @()
+          # ארבעה מספרים: גרסת ניסיון, רק למי שהצטרף. נשארת pre-release
+          if ($env:GITHUB_REF_NAME -match '^v\d+\.\d+\.\d+\.\d+$') { $title += ' ניסיון'; $extra += '--prerelease' }
+          gh release create $env:GITHUB_REF_NAME Output\Tempo_Setup.exe --verify-tag --draft --title $title --notes-file notes.md @extra
           if ($LASTEXITCODE -ne 0) { throw 'יצירת הטיוטה נכשלה' }

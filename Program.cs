@@ -8,6 +8,7 @@ public static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        Use();
         // הפעלה בהדלקת המחשב: מנקה בשקט ויוצא, בלי חלון
         if (args.Contains("--auto"))
         {

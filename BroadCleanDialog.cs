@@ -72,7 +72,7 @@ internal sealed class BroadCleanDialog
         }
         list.Children.Add(BuildOldWindowsNote());
 
-        var bar = new DialogBar("ביטול", "נקה");
+        var bar = new DialogBar(Say("kit.cancel"), Say("clean"));
         bar.Action.IsEnabled = false;
         // רוחב קבוע, כדי שהחלונית לא תשנה גודל בזמן שהבלוקים נוספים
         var panel = new StackPanel { Spacing = 8, MinWidth = 486 };
@@ -88,7 +88,7 @@ internal sealed class BroadCleanDialog
         var dialog = new ContentDialog
         {
             XamlRoot = _root.XamlRoot, FlowDirection = FlowDirection.RightToLeft, RequestedTheme = _root.ActualTheme,
-            Title = "ניקוי רחב", Content = panel,
+            Title = Say("broad.title"), Content = panel,
         };
         foreach (var row in _rows)
         {
@@ -126,7 +126,7 @@ internal sealed class BroadCleanDialog
         {
             _oldWindows.Visibility = Visibility.Visible;
             ((TextBlock)((StackPanel)_oldWindows.Child).Children[0]).Text =
-                $"נמצאה התקנה קודמת של Windows ({Cleaner.FormatSize(oldBytes)}). המחיקה שלה בטוחה רק דרך הניקוי הרשמי של Windows.";
+                Say("broad.old", ("size", Cleaner.FormatSize(oldBytes)));
         }
         _scroll.MinHeight = 0;
         Update(bar);
@@ -141,7 +141,7 @@ internal sealed class BroadCleanDialog
             // פריט שלא קיים במחשב הזה, או שהוא ריק, לא מוצג
             if (size is null or { Files: 0, Bytes: 0 }) row.Box.Visibility = Visibility.Collapsed;
             // תו כיווניות בתחילת הטקסט, כדי שהשורה תיקרא מימין לשמאל ולא תתהפך בגלל הגודל הלועזי
-            row.Size.Text = size is { } s ? $"\u200F{Cleaner.FormatSize(s.Bytes)} • {s.Files:N0} קבצים" : "לא נמצא";
+            row.Size.Text = size is { } s ? "\u200F" + Say("size.files", ("size", Cleaner.FormatSize(s.Bytes)), ("files", $"{s.Files:N0}")) : Say("size.missing");
             _bytes[row.Target.Id] = size?.Bytes ?? 0;
         }
         var shown = card.Items.Where((_, i) => card.Boxes[i].Visibility == Visibility.Visible).ToList();
@@ -159,7 +159,7 @@ internal sealed class BroadCleanDialog
     {
         // השורה תופסת מקום גם כשהיא ריקה, כדי שהחלונית לא תתכווץ בסוף הבדיקה
         _pending.Opacity = _pendingNames.Count > 0 ? 1 : 0;
-        _pendingText.Text = "בודק " + string.Join(", ", _pendingNames);
+        _pendingText.Text = Say("broad.checking", ("names", string.Join(", ", _pendingNames)));
     }
 
     /// <summary>מעלה שורה בהדרגה: מתבהרת ועולה מעט למקומה, פחות מרבע שנייה. לא מעכבת שום בדיקה.</summary>
@@ -185,7 +185,7 @@ internal sealed class BroadCleanDialog
     {
         var row = new StackPanel { Spacing = 4 };
         row.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, Style = Res<Style>("CaptionTextBlockStyle") });
-        var open = new HyperlinkButton { Content = "פתיחת הניקוי של Windows", Padding = new Thickness(0) };
+        var open = new HyperlinkButton { Content = Say("broad.old.open"), Padding = new Thickness(0) };
         open.Click += async (_, _) => await global::Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:storagesense"));
         row.Children.Add(open);
         _oldWindows.Child = row;
@@ -204,7 +204,7 @@ internal sealed class BroadCleanDialog
         bar.Action.IsEnabled = chosen.Count > 0;
         _summary.Opacity = chosen.Count > 0 ? 1 : 0;
         if (chosen.Count > 0)
-            _summary.Text = $"יתפנו כ-{Cleaner.FormatSize(chosen.Sum(r => _bytes.GetValueOrDefault(r.Target.Id)))}";
+            _summary.Text = Say("broad.total", ("size", Cleaner.FormatSize(chosen.Sum(r => _bytes.GetValueOrDefault(r.Target.Id)))));
     }
 
     private static T Res<T>(string key) => (T)Application.Current.Resources[key];

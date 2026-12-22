@@ -26,7 +26,7 @@
     <AssemblyName>Tempo</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <Product>טמפו</Product>
     <AssemblyTitle>טמפו</AssemblyTitle>
     <Company>talmidhon</Company>
@@ -45,5 +45,7 @@
     <PackageReference Include="Microsoft.WindowsAppSDK.InteractiveExperiences" Version="2.1.3" />
     <PackageReference Include="Microsoft.WindowsAppSDK.DWrite" Version="2.1.0" />
   </ItemGroup>
+
+  <Import Project="Kit/Kit.props" />
 
 </Project>

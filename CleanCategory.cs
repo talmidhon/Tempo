@@ -7,26 +7,26 @@ namespace Tempo;
 /// </summary>
 internal sealed record CleanCategory(string Name, string Warning, string[] Ids)
 {
-    private const string Crash = "יימחק מידע שעוזר לברר למה תוכנה קרסה.";
-    private const string Update = "אל תנקה באמצע עדכון או שדרוג.";
+    private static readonly string Crash = Say("note.crash");
+    private static readonly string Update = Say("note.update");
 
     public static readonly CleanCategory[] All =
     {
-        new("דפדפנים ואינטרנט", "אתרים ייטענו לאט יותר בפעם הבאה, בלי התנתקות ובלי מחיקת סיסמאות. עדיף לסגור את הדפדפן לפני כן.",
+        new(Say("category.browsers"), Say("category.browsers.warning"),
             new[] { "inet_cache", "hard_chrome_cache", "hard_edge_cache", "browsers_other" }),
-        new("דוחות והיסטוריה", "",
+        new(Say("category.reports"), "",
             new[] { "crash_dumps", "wer_reports", "win_memory_dumps", "win_defender_history" }),
-        new("עדכונים והתקנות", "",
+        new(Say("category.updates"), "",
             new[] { "hard_wu_download", "win_delivery_opt", "win_install_bt", "win_install_ws", "hard_office_cache" }),
-        new("חיפוש ותמונות ממוזערות", "החיפוש והתמונות הממוזערות ייבנו מחדש ויהיו איטיים בהתחלה.",
+        new(Say("category.search"), Say("category.search.warning"),
             new[] { "hard_search_temp", "hard_thumbnails" }),
-        new("גרפיקה ומשחקים", "משחקים ותוכנות גרפיות ייטענו לאט יותר בהפעלה הראשונה.",
+        new(Say("category.graphics"), Say("category.graphics.warning"),
             new[] { "gfx_dx_shader", "gfx_nvidia_dx", "gfx_nvidia_gl", "gfx_amd", "gfx_intel" }),
-        new("תוכנות", "הפתיחה הראשונה של התוכנות תהיה איטית יותר.",
+        new(Say("category.apps"), Say("category.apps.warning"),
             new[] { "app_discord", "app_vscode", "app_adobe_media" }),
-        new("כלי פיתוח", "החבילות יורדו מחדש בבנייה הבאה, ובלי חיבור לרשת פרויקטים לא ייבנו.",
+        new(Say("category.dev"), Say("category.dev.warning"),
             new[] { "dev_nuget", "dev_npm", "dev_pip", "dev_gradle", "dev_maven", "dev_go", "dev_yarn", "dev_cargo" }),
-        new("סל המחזור", "מחיקה סופית, אי אפשר לשחזר קבצים מהסל.",
+        new(Say("category.bin"), Say("category.bin.warning"),
             new[] { "recycle_bin" }),
     };
 
@@ -36,13 +36,13 @@ internal sealed record CleanCategory(string Name, string Warning, string[] Ids)
         ["crash_dumps"] = Crash,
         ["wer_reports"] = Crash,
         ["win_memory_dumps"] = Crash,
-        ["win_defender_history"] = "תימחק היסטוריית הסריקות של Defender.",
+        ["win_defender_history"] = Say("note.defender"),
         ["hard_wu_download"] = Update,
         ["win_delivery_opt"] = Update,
         ["win_install_bt"] = Update,
         ["win_install_ws"] = Update,
-        ["hard_office_cache"] = "תיקון או התקנה מחדש של Office יצריכו את מקור ההתקנה המקורי.",
-        ["dev_maven"] = "ב-Maven ייעלמו גם חבילות שבנית בעצמך ושמרת מקומית.",
+        ["hard_office_cache"] = Say("note.office"),
+        ["dev_maven"] = Say("note.maven"),
     };
 
     /// <summary>האזהרה של קטגוריה, לפי הפריטים שמוצגים בה: המשפט הכללי ואחריו הערות הפריטים, בלי כפילויות.</summary>

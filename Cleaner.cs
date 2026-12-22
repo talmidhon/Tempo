@@ -364,7 +364,7 @@ public static class Cleaner
 
     public static string FormatSize(long bytes)
     {
-        string[] units = { "בייט", "KB", "MB", "GB" };
+        string[] units = { "", "KB", "MB", "GB" };
         double size = bytes;
         int i = 0;
         while (size >= 1024 && i < units.Length - 1)
@@ -373,7 +373,7 @@ public static class Cleaner
             i++;
         }
         // בידוד משמאל לימין, כדי שבטקסט עברי יוצג "5.1 GB" ולא "GB 5.1"
-        return i == 0 ? $"{bytes} בייט" : $"\u200E{size:0.0} {units[i]}\u200F";
+        return i == 0 ? Say("size.bytes", ("count", bytes)) : $"\u200E{size:0.0} {units[i]}\u200F";
     }
 
     [StructLayout(LayoutKind.Sequential)]

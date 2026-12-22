@@ -1,0 +1,14 @@
+{
+  "name": "Tempo",
+  "repository": "talmidhon/Tempo",
+  "file": "Tempo_Setup.exe",
+  "type": "installer",
+  "target": "Kit",
+  "ui": "Kit",
+  "hebrewInCode": 0,
+  "replace": [
+    "tools/PublishFeed.ps1",
+    "tools/PublishBackup.ps1",
+    ".github/workflows/publish-version.yml"
+  ]
+}

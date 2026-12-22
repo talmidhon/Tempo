@@ -53,6 +53,7 @@ Filename: "schtasks.exe"; Parameters: "/Delete /TN ""TempoApp"" /F"; Flags: runh
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{localappdata}\Tempo"
+Type: filesandordirs; Name: "{commonappdata}\Tempo"
 
 [Code]
 function Relaunch: Boolean;

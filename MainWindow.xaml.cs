@@ -1,49 +1,29 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Markup;
-using Microsoft.UI.Xaml.Media;
 
 namespace Tempo;
 
-public sealed partial class MainWindow : Window
+public sealed partial class MainWindow : Window, IShellHost
 {
     private readonly bool _isAdmin = Cleaner.IsAdministrator();
     private readonly AppSettings _settings = Settings.Load();
-    private bool _busy, _loading = true;
+    private bool _busy, _updating, _loading = true;
 
     public MainWindow()
     {
         InitializeComponent();
-        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "app.ico"));
-        RTLHelper.Apply(this, Root);
-        FooterVersion.Text = $"טמפו גרסה {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}";
-        if (Environment.GetCommandLineArgs().Contains("--theme=dark")) Root.RequestedTheme = ElementTheme.Dark;
-        if (Environment.GetCommandLineArgs().Contains("--theme=light")) Root.RequestedTheme = ElementTheme.Light;
-        Viewport.RequestedTheme = Root.RequestedTheme;
-        // התחתית נשארת בתחתית החלון
-        Viewport.SizeChanged += (_, args) => Root.MinHeight = args.NewSize.Height;
-        AppWindow.Closing += (_, args) => { if (_busy) args.Cancel = true; };
-
+        Shell.Attach(this, this, Say("footer.version", ("version", AppInfo.DisplayVersion)), height: 680);
+        AppWindow.Closing += (_, args) => { if (_busy && !_updating) args.Cancel = true; };
         StartupSwitch.IsOn = _settings.RunAtStartup;
         _loading = false;
-        Root.Loaded += Loaded;
+        Shell.Loaded += OnLoaded;
     }
 
-    private void Loaded(object sender, RoutedEventArgs args)
+    private void OnLoaded(object sender, RoutedEventArgs args)
     {
-        Root.Loaded -= Loaded;
-        var scale = Root.XamlRoot.RasterizationScale;
-        var area = Microsoft.UI.Windowing.DisplayArea.GetFromWindowId(AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Primary).WorkArea;
-        AppWindow.Resize(new global::Windows.Graphics.SizeInt32(Math.Min((int)(945 * scale), area.Width - 24), Math.Min((int)(640 * scale), area.Height - 24)));
-        if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter)
-        {
-            presenter.PreferredMinimumWidth = Math.Min((int)(700 * scale), area.Width - 24);
-            presenter.PreferredMinimumHeight = Math.Min((int)(500 * scale), area.Height - 24);
-        }
-        Viewport.Focus(FocusState.Programmatic); // בלי מסגרת מיקוד על כפתור לפני שהמשתמש פעל
-        Viewport.ChangeView(null, 0, null, true);
+        Shell.Loaded -= OnLoaded;
         _ = MeasureAsync();
-        _ = CheckUpdateAsync();
+        _ = Shell.CheckUpdateAsync();
         // חזרה לחלון: הגדלים אולי השתנו בינתיים
         Activated += async (_, a) => { if (a.WindowActivationState != WindowActivationState.Deactivated) await MeasureAsync(); };
     }
@@ -51,10 +31,8 @@ public sealed partial class MainWindow : Window
     /// <summary>שורת אזהרה בצבע בולט, עם המילה "אזהרה" כדי שלא נסמוך על הצבע בלבד.</summary>
     internal static TextBlock WarningText(string warning)
     {
-        var block = (TextBlock)XamlReader.Load(
-            "<TextBlock xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TextWrapping='Wrap' " +
-            "Foreground='{ThemeResource AttentionBrush}' Style='{StaticResource CaptionTextBlockStyle}'/>");
-        block.Text = "אזהרה: " + warning;
+        var block = new TextBlock { TextWrapping = TextWrapping.Wrap, Style = (Style)Application.Current.Resources["CautionCaptionStyle"] };
+        block.Text = Say("warning", ("text", warning));
         return block;
     }
 
@@ -81,7 +59,7 @@ public sealed partial class MainWindow : Window
     private void UpdateTempTotal()
     {
         if (!_showTempTotal) return;
-        TempCaption.Text = $"יתפנו כ-{Cleaner.FormatSize(_tempBytes)} • {_tempFiles:N0} קבצים";
+        TempCaption.Text = Say("temp.total", ("size", Cleaner.FormatSize(_tempBytes)), ("files", $"{_tempFiles:N0}"));
     }
 
     private void Startup_Toggled(object sender, RoutedEventArgs e)
@@ -90,9 +68,9 @@ public sealed partial class MainWindow : Window
         var on = StartupSwitch.IsOn;
         string? problem = null;
         if (on && !Elevation.IsInstalledLocation())
-            problem = "זמין רק בתוכנה מותקנת. התקן את טמפו ופתח אותה מתפריט התחל.";
+            problem = Say("startup.installedOnly");
         else if (!Startup.Set(on))
-            problem = "ההגדרה לא שונתה כי לא אושרו הרשאות מנהל.";
+            problem = Say("startup.denied");
 
         if (problem is null)
         {
@@ -100,7 +78,7 @@ public sealed partial class MainWindow : Window
             Settings.Save(_settings);
             return;
         }
-        ShowError("לא ניתן לשנות את הניקוי בהדלקה.", problem);
+        Shell.ShowProblem(Say("startup.failed"), problem);
         _loading = true; StartupSwitch.IsOn = !on; _loading = false;
     }
 
@@ -120,9 +98,14 @@ public sealed partial class MainWindow : Window
     private async void Hard_Click(object sender, RoutedEventArgs e)
     {
         if (_busy) return;
-        var chosen = await new BroadCleanDialog(Root).PickAsync();
-        if (chosen.Count == 0) return;
-        if (!await ConfirmItems("למחוק את הפריטים שנבחרו?", chosen, "מחק")) return;
+        List<CleanupTarget> chosen;
+        Shell.Asking = true;
+        try
+        {
+            chosen = await new BroadCleanDialog(Shell).PickAsync();
+            if (chosen.Count == 0 || !await ConfirmItems(Say("delete.ask"), chosen, Say("delete"))) return;
+        }
+        finally { Shell.Asking = false; }
         var result = await Run(HardButton, HardRing, HardIcon, p => Cleaner.CleanTargets(chosen, p));
         HardCaption.Text = Summary(result);
         await MeasureAsync();
@@ -132,12 +115,12 @@ public sealed partial class MainWindow : Window
     private async Task<CleanResult> Run(Button button, ProgressRing ring, FontIcon icon, Func<IProgress<double>, CleanResult> work)
     {
         _busy = true;
-        ErrorBar.IsOpen = false;
+        Shell.Problem.IsOpen = false;
         TempButton.IsEnabled = HardButton.IsEnabled = false;
         button.Visibility = Visibility.Collapsed;
         ring.IsActive = true;
         CleanBar.Value = 0;
-        CleanPercent.Text = "סופר קבצים…";
+        CleanPercent.Text = Say("counting");
         CleanProgress.Visibility = Visibility.Visible;
         var progress = new Progress<double>(p =>
         {
@@ -155,49 +138,50 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private AppRelease? _offered;
+    // ---- מה שהמסך המשותף צריך לדעת על טמפו
 
-    /// <summary>בודק ברקע אם יצאה גרסה חדשה; בכישלון או בלי חיבור לא מציג כלום.</summary>
-    private async Task CheckUpdateAsync()
+    LogFile IShellHost.Log => AppInfo.Log;
+    MenuChoices IShellHost.Choices => new(_settings.AutoUpdate, _settings.Beta, _settings.DebugUntil, _settings.AutoTried);
+    bool IShellHost.Busy => _busy;
+
+    bool IShellHost.Save(MenuChoices choices)
+    {
+        (_settings.AutoUpdate, _settings.Beta, _settings.DebugUntil, _settings.AutoTried) = (choices.AutoUpdate, choices.Beta, choices.DebugUntil, choices.AutoTried);
+        Settings.Save(_settings);
+        return true;
+    }
+
+    async Task IShellHost.RefreshAsync()
+    {
+        _showTempTotal = true;
+        await Task.WhenAll(MeasureAsync(), Shell.CheckUpdateAsync());
+    }
+
+    async Task<AppRelease?> IShellHost.FindUpdateAsync(CancellationToken token)
     {
 #if !DEBUG
-        if (!_isAdmin) return;
+        if (!_isAdmin) return null;
 #endif
-        var release = await AppUpdates.CheckAsync(CancellationToken.None);
-        if (release is null) return;
-        _offered = release;
-        UpdateBar.Title = $"יצאה גרסה חדשה: {release.Version}";
-        UpdateBar.Message = string.Join("\n", new[] { release.Message, release.WhatsNew }.Where(t => !string.IsNullOrWhiteSpace(t)));
-        UpdateBar.IsClosable = !release.IsCritical;
-        UpdateBar.IsOpen = true;
+        AppInfo.Updates.Beta = _settings.Beta;
+        return await Task.Run(() => { InstallerUpdate.Clean(AppInfo.Identity); return AppInfo.Updates.CheckAsync(token); }, token);
     }
 
-    private async void Update_Click(object sender, RoutedEventArgs args)
+    void IShellHost.OnUpdating(bool started)
     {
-        if (_busy || _offered is null) return;
-        var release = _offered;
-        var details = UpdateBar.Message;
-        _busy = true;
-        UpdateButton.IsEnabled = false;
-        UpdateBar.IsClosable = false;
-        try
-        {
-            var progress = new Progress<double>(p => UpdateBar.Message = $"מוריד את הגרסה החדשה… {p:P0}");
-            UpdateBar.Message = "מוריד את הגרסה החדשה…";
-            var path = await AppUpdates.DownloadAsync(release, progress, CancellationToken.None);
-            AppUpdates.LaunchInstaller(path);
-            _busy = false;
-            Application.Current.Exit();
-        }
-        catch (Exception)
-        {
-            _busy = false;
-            UpdateButton.IsEnabled = true;
-            UpdateBar.IsClosable = !release.IsCritical;
-            UpdateBar.Message = details;
-            ShowError("העדכון נכשל.", "הגרסה הנוכחית נשארה כמות שהיא. נסה שוב מאוחר יותר.");
-        }
+        _busy = _updating = started;
+        TempButton.IsEnabled = HardButton.IsEnabled = !started;
     }
+
+    Task IShellHost.InstallUpdateAsync(IProgress<double> progress, CancellationToken token) =>
+        InstallerUpdate.UpdateAsync(AppInfo.Updates, AppInfo.Identity, progress, token);
+
+    string IShellHost.CreateReport() => FaultReport.Create(Settings.DataDir, AppInfo.Identity, AppInfo.Log,
+    [
+        ("Administrator", _isAdmin), ("Installed", Elevation.IsInstalledLocation()), ("Clean at startup", _settings.RunAtStartup),
+        ("Automatic update", _settings.AutoUpdate), ("Trial versions", _settings.Beta), ("Language", Texts.Current.Language),
+    ]);
+
+    // ---- ניקוי
 
     private async Task RestoreLater(Button button, FontIcon icon)
     {
@@ -209,19 +193,13 @@ public sealed partial class MainWindow : Window
 
     private static string Summary(CleanResult result)
     {
-        var text = $"פונו {Cleaner.FormatSize(result.BytesFreed)} • {result.FilesDeleted:N0} קבצים";
+        var text = Say("done", ("size", Cleaner.FormatSize(result.BytesFreed)), ("files", $"{result.FilesDeleted:N0}"));
+        AppInfo.Log.Write($"ניקוי: {result}");
         if (result.SkippedBytes > 0)
-            text += $" • דולגו {Cleaner.FormatSize(result.SkippedBytes)} ({result.Skipped:N0} קבצים) שהיו בשימוש";
+            text = Say("done.busy", ("done", text), ("size", Cleaner.FormatSize(result.SkippedBytes)), ("files", $"{result.Skipped:N0}"));
         else if (result.Skipped > 0)
-            text += $" • {result.Skipped:N0} פריטים דולגו";
+            text = Say("done.skipped", ("done", text), ("count", $"{result.Skipped:N0}"));
         return text;
-    }
-
-    private void ShowError(string title, string message)
-    {
-        ErrorBar.Title = title;
-        ErrorBar.Message = message;
-        ErrorBar.IsOpen = true;
     }
 
     /// <summary>אישור מחיקה: הפריטים לפי קטגוריה, עם אזהרה אחת לקטגוריה. ברירת המחדל "ביטול".</summary>
@@ -237,20 +215,15 @@ public sealed partial class MainWindow : Window
             if (!string.IsNullOrEmpty(warning)) block.Children.Add(WarningText(warning));
             panel.Children.Add(block);
         }
-        var bar = new DialogBar("ביטול", action);
+        var bar = new DialogBar(Say("kit.cancel"), action);
         var content = new StackPanel { Spacing = 8 };
         content.Children.Add(new ScrollViewer { Content = panel, MaxHeight = 380 });
         content.Children.Add(bar.Panel);
         var dialog = new ContentDialog
         {
-            XamlRoot = Root.XamlRoot, FlowDirection = FlowDirection.RightToLeft, RequestedTheme = Root.ActualTheme,
+            XamlRoot = Shell.XamlRoot, FlowDirection = FlowDirection.RightToLeft, RequestedTheme = Shell.ActualTheme,
             Title = title, Content = content,
         };
         return await bar.ShowAsync(dialog);
     }
-
-    private async void Github_Click(object sender, RoutedEventArgs args) =>
-        await global::Windows.System.Launcher.LaunchUriAsync(new Uri("https://github.com/talmidhon"));
-    private async void Mitmachim_Click(object sender, RoutedEventArgs args) =>
-        await global::Windows.System.Launcher.LaunchUriAsync(new Uri("https://mitmachim.top/user/%D7%AA%D7%9C%D7%9E%D7%99%D7%93%D7%94%D7%95%D7%9F"));
 }

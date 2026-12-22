@@ -4,11 +4,16 @@ using Microsoft.Win32;
 
 namespace Tempo;
 
-/// <summary>הגדרות שנשמרות ליד התוכנה (תוכנה ניידת).</summary>
+/// <summary>הגדרות של המשתמש.</summary>
 public sealed class AppSettings
 {
     public List<string> Selected { get; set; } = new();
     public bool RunAtStartup { get; set; }
+    public bool AutoUpdate { get; set; }
+    public bool Beta { get; set; }
+    /// <summary>הגרסה שכבר נוסתה לבד. כל גרסה מנוסה פעם אחת.</summary>
+    public string? AutoTried { get; set; }
+    public DateTimeOffset? DebugUntil { get; set; }
 }
 
 public static class Settings
@@ -18,6 +23,10 @@ public static class Settings
     {
         get
         {
+#if DEBUG
+            // עותק בדיקה לא נוגע בהגדרות האמיתיות. לא קיים בגרסה שמופצת.
+            if (Environment.GetEnvironmentVariable("TEMPO_TEST_DATA") is { Length: > 0 } test) return Directory.CreateDirectory(test).FullName;
+#endif
             var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Tempo");
             Directory.CreateDirectory(dir);
             return dir;
